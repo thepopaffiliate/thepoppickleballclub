@@ -19,33 +19,30 @@ describe("Gear Finder", () => {
   });
 
   it("returns nothing when no dataset item matches, and suggests real alternatives", () => {
-    const a = { budget: "1500-plus", category: "starter-set", experience: "beginner", priority: "value" } as const;
+    const a = { budget: "1500-3000", category: "starter-set", experience: "beginner", priority: "value" } as const;
     expect(matchGear(approvedFixtures, a)).toHaveLength(0);
-    expect(suggestAlternatives(approvedFixtures, a).budgets).toEqual([{ budget: "500-800", count: 1 }]);
+    expect(suggestAlternatives(approvedFixtures, a).budgets).toEqual([{ budget: "500-1500", count: 1 }]);
   });
 
   it("supports exactly the six owner-confirmed categories", () => {
     expect(finderCategories.map((c) => gearFinderConfig[c].label)).toEqual(["Paddles", "Balls", "Shoes", "Bags", "Accessories", "Starter Sets"]);
   });
 
-  it.each(finderCategories)("provides exactly four provisional budget options for %s", (category) => {
-    const config = gearFinderConfig[category];
-    expect(config.budgets).toHaveLength(4);
-    expect(new Set(config.budgets.map((b) => b.id)).size).toBe(4);
-    expect(config.provisional).toBe(true);
-    expect(config.budgets.map((b) => [b.minPHP, b.maxPHP])).toEqual([[0, 500], [500, 800], [800, 1500], [1500, null]]);
+  it.each(finderCategories)("uses the general price ranges for %s", (category) => {
+    expect(gearFinderConfig[category].budgets.map((b) => [b.id, b.minPHP, b.maxPHP])).toEqual([
+      ["under-500", 0, 500], ["500-1500", 500, 1500], ["1500-3000", 1500, 3000], ["3000-plus", 3000, null],
+    ]);
   });
 
-  it("uses each category's independent bounds, not the legacy universal tier", () => {
-    const original = gearFinderConfig.paddle;
-    gearFinderConfig.paddle = { ...original, budgets: [{ ...original.budgets[0], maxPHP: 400 }, original.budgets[1], original.budgets[2], original.budgets[3]] };
-    try {
-      const a = { category: "paddle", budget: "under-500", experience: "beginner", priority: "value" } as const;
-      expect(matchGear(approvedFixtures, a)).toHaveLength(0);
-      expect(gearFinderConfig.balls.budgets[0].maxPHP).toBe(500);
-    } finally {
-      gearFinderConfig.paddle = original;
-    }
+  it("treats Any budget as no price filter", () => {
+    const res = matchGear(approvedFixtures, { budget: "any", category: "paddle", experience: "regular", priority: "durability" });
+    expect(res.map((r) => r.gear.id).sort()).toEqual(["g2", "g3", "g8"]);
+  });
+
+  it("supports higher-priced gear in the PHP 3,000+ range", () => {
+    const pricey = { ...fixture, id: "gx", pricePHP: 5200 };
+    const res = matchGear([pricey], { budget: "3000-plus", category: "paddle", experience: "beginner", priority: "value" });
+    expect(res.map((r) => r.gear.id)).toEqual(["gx"]);
   });
 
   it("excludes every demo and draft product from recommendations", () => {
@@ -65,8 +62,8 @@ describe("Gear Finder", () => {
 
   it("carries the selected category through later choices", () => {
     let answers = applyFinderChoice({}, "category", "bags");
-    for (const [key, value] of [["budget", "500-800"], ["experience", "casual"], ["priority", "not-configured"]] as const) answers = applyFinderChoice(answers, key, value);
-    expect(answers).toEqual({ category: "bags", budget: "500-800", experience: "casual", priority: "not-configured" });
+    for (const [key, value] of [["budget", "500-1500"], ["experience", "casual"], ["priority", "not-configured"]] as const) answers = applyFinderChoice(answers, key, value);
+    expect(answers).toEqual({ category: "bags", budget: "500-1500", experience: "casual", priority: "not-configured" });
   });
 
   it("does not invent technical preferences for missing category research", () => {

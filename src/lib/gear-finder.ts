@@ -4,6 +4,7 @@ import { gearFinderConfig, getBudgetOption } from "@/content/gear-config";
 import { fitsBudget } from "@/lib/product-data";
 
 export interface FinderAnswers {
+  /** "any" (default) applies no price filter. */
   budget: BudgetTier;
   experience: ExperienceLevel;
   category: GearCategory;
@@ -17,17 +18,19 @@ export interface FinderMatch {
 }
 
 /**
- * Budget and category are hard filters; experience and priority rank results.
+ * Category is a hard filter; a chosen price range is a hard filter too
+ * ("any" skips it). Experience and priority rank results.
  * Reasons only restate fields entered in the dataset.
  */
 export function matchGear(items: Gear[], a: FinderAnswers): FinderMatch[] {
-  const budget = getBudgetOption(a.category, a.budget);
-  if (!budget) return [];
+  const anyBudget = !a.budget || a.budget === "any";
+  const budget = anyBudget ? undefined : getBudgetOption(a.category, a.budget);
+  if (!anyBudget && !budget) return [];
   return items
-    .filter((g) => g.status === "published" && g.category === a.category && fitsBudget(g, budget))
+    .filter((g) => g.status === "published" && g.category === a.category && (!budget || fitsBudget(g, budget)))
     .map((g) => {
       const reasons = [
-        `Estimated price in your ${budget.label} range`,
+        ...(budget ? [`Estimated price in your ${budget.label} range`] : []),
         `Category: ${categoryLabels[g.category]}`,
       ];
       let score = 0;
@@ -41,14 +44,14 @@ export function matchGear(items: Gear[], a: FinderAnswers): FinderMatch[] {
       }
       return { gear: g, score, reasons };
     })
-    .sort((x, y) => y.score - x.score || (x.gear.pricePHP ?? 0) - (y.gear.pricePHP ?? 0));
+    .sort((x, y) => y.score - x.score || (x.gear.pricePHP ?? Infinity) - (y.gear.pricePHP ?? Infinity));
 }
 
 /** Alternatives for a no-match state, counted only from real dataset entries. */
 export function suggestAlternatives(items: Gear[], a: FinderAnswers) {
   const budgets = gearFinderConfig[a.category].budgets
     .filter((b) => b.id !== a.budget)
-    .map((b) => ({ budget: b.id, count: items.filter((g) => g.category === a.category && fitsBudget(g, b)).length }))
+    .map((b) => ({ budget: b.id as BudgetTier, count: items.filter((g) => g.category === a.category && fitsBudget(g, b)).length }))
     .filter((x) => x.count > 0);
   return { budgets };
 }

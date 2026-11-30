@@ -1,10 +1,10 @@
 # Thepoppickleballclub
 
-Build a polished, mobile-first website for “The Pop.”, a Filipino pickleball and budget-sports discovery brand. This is the brand’s home base for community content and helpful gear discovery, connected to its Facebook Page, Instagram account, Shopee Video, and TikTok later. The website is an editorial/community hub and affiliate discovery site, NOT an online store. Purchases happen on Shopee through the brand’s affiliate links.
+Build a polished, mobile-first website for “The Pop.”, a Filipino pickleball recommendation and discovery brand for all players. This is the brand’s home base for community content and helpful gear discovery, connected to its Facebook Page, Instagram account, Shopee Video, and TikTok later. The website is an editorial/community hub and affiliate discovery site, NOT an online store. Purchases happen on Shopee through the brand’s affiliate links.
 
 BRAND IDENTITY — follow closely
 - Brand name: The Pop. Keep the period in the name. Tagline: “play more. spend less.”
-- Mission: Help Filipinos play more without spending more. Curate budget-friendly pickleball gear, share honest finds, explain trends, and build a welcoming community around playing.
+- Mission: Help every Filipino player find gear and games that fit. Recommend pickleball gear for all levels, share honest finds, explain trends, and build a welcoming community around playing.
 - Positioning: For Filipinos who love pickleball but don’t want it to drain their wallet.
 - Voice: Taglish-first, honest, practical, friendly, quick energy; simple rather than technical; no fake hype and no exaggerated product claims.
 - Visual palette: Rally Pink #F2547D (hooks and CTAs), Court Green #5DBE75 (value and positive moments), Night Court #1A1A2E (dark backgrounds/text), Blush #FFF0F5, Court Fog #8898A8, Clean White #FFFFFF, Ice Court #F0F4F8.
@@ -14,7 +14,7 @@ BRAND IDENTITY — follow closely
 
 SITE PURPOSE AND CONTENT STRATEGY
 The site should support four content pillars:
-1. Budget Finds — affordable paddles, starter sets, balls, bags, grips, apparel and accessories.
+1. Top Picks — paddles, starter sets, balls, bags, grips, apparel and accessories.
 2. Player Lifestyle — pickleball culture, beginner routines, court etiquette, community moments, lifestyle and gear inspiration.
 3. Product Truth — honest comparisons, product explainers, value-for-money guides, pros/cons and limitations. Never claim we personally tested something unless an editor explicitly says so.
 4. Court Community — Filipino pickleball news, events, trends, beginner questions, community stories and discussion prompts.
@@ -37,10 +37,10 @@ REQUIRED ROUTES / PAGES
 Use a consistent header, mobile navigation, footer, breadcrumbs on detail pages, useful empty states and 404 page. Make all routes actually work.
 
 HOME PAGE
-- Hero headline option: “Good gear. Less gastos.” supporting line about affordable pickleball finds, useful guides and what’s happening in the Filipino pickleball scene. Primary CTA “Find your gear”; secondary CTA “Explore stories”.
-- Budget shortcuts: Under ₱500, ₱500–₱800, ₱800–₱1,500.
-- Featured gear finds with price and “View on Shopee” CTA.
-- “Sulit Gear Finder” section.
+- Hero headline option: “Find your gear. Find your game.” supporting line about pickleball gear, useful guides and what’s happening in the Filipino pickleball scene. Primary CTA “Find your gear”; secondary CTA “Explore stories”.
+- Category shortcuts.
+- Featured gear finds with price and “Check product” CTA.
+- “Gear Finder” section.
 - Latest stories/guides.
 - Latest News & Trends section showing source and publication date.
 - Social content strip for selected reels/carousels, with platform label and “Watch on Instagram/Facebook/Shopee Video” external links. Use placeholders only where links are not configured.
@@ -49,24 +49,24 @@ HOME PAGE
 
 GEAR FINDER
 Create a working multi-step quiz with questions:
-- Budget: under ₱500 / ₱500–₱800 / ₱800–₱1,500 / ₱1,500+
+- Price range (optional): Any budget / Under ₱500 / ₱500–₱1,500 / ₱1,500–₱3,000 / ₱3,000+
 - Experience: beginner / casual player / regular player
 - Looking for: paddle / starter set / balls and accessories / bags and apparel
 - Priority: value for money / comfort and control / durability / starter-friendly
 Filter only against the actual gear dataset. Do not invent products, prices, ratings, discounts or specs. Results should explain briefly why each product matched based on entered data, show the date the price was last checked, and include a clear affiliate link. Include reset/back controls, progress indicator, loading/empty states, and a helpful no-match state with alternate budget/category suggestions.
 
 GEAR DIRECTORY AND DETAIL
-- Search, category filter, budget filter and sort by price low-to-high / high-to-low / recently checked.
+- Search (name, description, brand), category, brand and price-range filters, and sort by Featured / price low-to-high / high-to-low / Newest, all kept in the URL.
 - Product cards should show image, name, category, current listed price, last checked date, short evidence-based description and CTA.
 - Detail page includes listed specifications, best-for tags, pros/cons only when editor-entered, source/listing link, last checked date, related guides, and affiliate disclosure.
 - Never show fake star ratings, fake reviews, “best seller” labels or hands-on testing claims. If price is stale, visibly say “Price may have changed—check Shopee.” Never claim a price is current without a checked date.
-- External Shopee links open safely in a new tab. Preserve affiliate URLs exactly as entered; do not modify tracking parameters.
+- External product links open safely in a new tab. Preserve affiliate URLs exactly as entered; do not modify tracking parameters.
 
 STORIES & GUIDES
 - Editorial cards with category, title, short summary, cover image, author/editor name only if configured, and published/updated date.
 - Categories can include Beginner Tips, Gear Guides, Product Comparisons, Court Lifestyle and Filipino Pickleball.
 - Article pages support headings, lists, images with alt text, related articles and related gear.
-- Include sample evergreen articles such as “What to look for in your first pickleball paddle” and “Pickleball starter checklist on a budget”, clearly marked as demo content until reviewed and published.
+- Include sample evergreen articles such as “What to look for in your first pickleball paddle” and “Pickleball starter checklist”, clearly marked as demo content until reviewed and published.
 
 NEWS & TRENDS
 - Dedicated chronological editorial feed for pickleball news, local events, rules/format changes, gear trends and community updates.
@@ -104,7 +104,7 @@ Capture page/placement/product identifiers where practical. Do not collect sensi
 AFFILIATE / TRUST / LEGAL
 Use this disclosure near affiliate links and on the disclosure page:
 “Some links on The Pop. are affiliate links. If you purchase through them, we may earn a commission at no additional cost to you. We aim to share budget-friendly finds honestly. Prices, product details and availability may change on Shopee.”
-Include a note that The Pop. is an independent discovery and editorial site and is not officially affiliated with or endorsed by Shopee. Make social and website affiliate media approval a checklist item; do not state that the website has been approved. Include a privacy page that describes only data collection actually implemented. Do not add a newsletter collection or tracking cookies unless configured and disclosed. Avoid copyrighted third-party photos or creator videos unless rights/permission are confirmed; use original, licensed, or clearly marked placeholder imagery.
+Include a note that The Pop. is an independent discovery and editorial site and is not officially affiliated with or endorsed by any marketplace. Make social and website affiliate media approval a checklist item; do not state that the website has been approved. Include a privacy page that describes only data collection actually implemented. Do not add a newsletter collection or tracking cookies unless configured and disclosed. Avoid copyrighted third-party photos or creator videos unless rights/permission are confirmed; use original, licensed, or clearly marked placeholder imagery.
 
 QUALITY REQUIREMENTS
 - Build a cohesive, polished, functional site, not just a static landing-page mockup.

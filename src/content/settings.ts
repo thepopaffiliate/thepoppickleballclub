@@ -4,7 +4,7 @@ import type { SiteSettings, SocialPlatform } from "./types";
 // the site shows a "coming soon" state instead of inventing a link.
 export const siteSettings: SiteSettings = {
   name: "The Pop.",
-  tagline: "play more. spend less.",
+  tagline: "Tested picks for every player.",
   socials: {
     facebook: "https://www.facebook.com/profile.php?id=61595394297764",
     instagram: "https://www.instagram.com/the_poppickleball/",
@@ -13,7 +13,7 @@ export const siteSettings: SiteSettings = {
   },
   contactMethod: "",
   disclosureText:
-    "Some links on The Pop. are affiliate links. If you purchase through them, we may earn a commission at no additional cost to you. We aim to share budget-friendly finds honestly. Prices, product details and availability may change at the linked destination.",
+    "Some links are affiliate links; we may earn a commission at no extra cost to you.",
   independenceNote:
     "The Pop. is an independent discovery and editorial site and is not officially affiliated with or endorsed by any marketplace or sports brand.",
   priceStaleAfterDays: 14,

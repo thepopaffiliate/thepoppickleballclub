@@ -54,8 +54,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "The Pop. — play more. spend less." },
-      { name: "description", content: "Budget-friendly pickleball finds, honest guides and Filipino pickleball news." },
+      { title: "The Pop. — Tested picks for every player." },
+      { name: "description", content: "Pickleball gear picks, useful guides, and what's happening in the Filipino pickleball scene." },
       { property: "og:site_name", content: "The Pop." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

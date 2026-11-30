@@ -89,7 +89,7 @@ export function SiteFooter() {
           <Logo className="text-4xl" />
           <p className="mt-1 font-ui font-semibold text-value">{siteSettings.tagline}</p>
           <p className="mt-4 max-w-sm text-sm opacity-80">
-            Budget-friendly pickleball finds, honest guides and what's happening sa Filipino pickleball scene.
+            Pickleball gear picks, honest guides and what's happening sa Filipino pickleball scene.
           </p>
           <div className="mt-5">
             <SocialLinks tone="dark" />

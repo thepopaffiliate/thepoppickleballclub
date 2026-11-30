@@ -5,7 +5,7 @@ import flatlay from "@/assets/gear-flatlay.jpg";
 /*
  * DEMO GEAR. Every entry below is a placeholder (status: "demo"). Names, prices
  * and specs are sample values for layout and Gear Finder testing only — they do
- * NOT describe real Shopee listings. Replace with editor-verified listings and
+ * NOT describe real product listings. Replace with editor-verified listings and
  * set status to "published". Paste affiliate URLs exactly as issued.
  */
 const base = {
@@ -29,7 +29,7 @@ export const gear: Gear[] = [
     priceCheckedAt: "2026-10-22",
     description: "Sample entry: a two-paddle set with balls, as a listing might describe it. Placeholder data only.",
     experienceLevel: ["beginner", "casual"],
-    budgetTier: "500-800",
+    budgetTier: "500-1500",
     useCases: ["value", "starter-friendly"],
     listedSpecs: [
       { label: "Contents (as listed)", value: "2 paddles, 4 balls, carry bag" },
@@ -69,7 +69,7 @@ export const gear: Gear[] = [
     priceCheckedAt: "2026-09-15",
     description: "Sample entry: a carbon-face paddle aimed at regular players. Placeholder data only.",
     experienceLevel: ["casual", "regular"],
-    budgetTier: "800-1500",
+    budgetTier: "500-1500",
     useCases: ["comfort-control", "durability"],
     listedSpecs: [
       { label: "Face material (as listed)", value: "Carbon fiber" },
@@ -123,7 +123,7 @@ export const gear: Gear[] = [
     priceCheckedAt: "2026-10-10",
     description: "Sample entry: a sling bag that fits two paddles. Placeholder data only.",
     experienceLevel: ["casual", "regular"],
-    budgetTier: "500-800",
+    budgetTier: "500-1500",
     useCases: ["durability", "value"],
     listedSpecs: [{ label: "Capacity (as listed)", value: "Fits 2 paddles" }],
     pros: [],
@@ -155,9 +155,9 @@ export const gear: Gear[] = [
     category: "paddle",
     pricePHP: 1890,
     priceCheckedAt: "2026-10-21",
-    description: "Sample entry: an upper-budget composite paddle. Placeholder data only.",
+    description: "Sample entry: an upper-range composite paddle. Placeholder data only.",
     experienceLevel: ["regular"],
-    budgetTier: "1500-plus",
+    budgetTier: "1500-3000",
     useCases: ["comfort-control", "durability"],
     listedSpecs: [{ label: "Face material (as listed)", value: "Composite" }],
     pros: [],

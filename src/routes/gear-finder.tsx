@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, RotateCcw, Loader2 } from "lucide-react";
 import { visibleGear, experienceLabels, useCaseLabels } from "@/content/gear";
-import { gearFinderConfig, finderCategories, getBudgetOption } from "@/content/gear-config";
+import { ANY_BUDGET_LABEL, gearFinderConfig, finderCategories, getBudgetLabel } from "@/content/gear-config";
 import { applyFinderChoice, getPriorityOptions, matchGear, suggestAlternatives, type FinderAnswers } from "@/lib/gear-finder";
 import { PageIntro } from "@/components/site/layout";
 import { DemoBadge, Disclosure, PriceInfo, ProductButton } from "@/components/site/cards";
@@ -14,8 +14,8 @@ import { pageMeta } from "@/lib/seo";
 export const Route = createFileRoute("/gear-finder")({
   head: () =>
     pageMeta({
-      title: "Sulit Gear Finder",
-      description: "Answer 4 quick questions and get pickleball gear matched to your budget, level and priorities.",
+      title: "Gear Finder",
+      description: "Answer 4 quick questions and get pickleball gear matched to how you play — your level, priorities and, if you like, a price range.",
       path: "/gear-finder",
     }),
   component: GearFinder,
@@ -26,7 +26,7 @@ function getSteps(answers: Partial<FinderAnswers>): { key: Key; q: string; optio
   const category = answers.category;
   return [
     { key: "category", q: "What are you looking for?", options: Object.fromEntries(finderCategories.map((c) => [c, gearFinderConfig[c].label])) },
-    { key: "budget", q: "Magkano ang budget mo?", options: category ? Object.fromEntries(gearFinderConfig[category].budgets.map((b) => [b.id, b.label])) : {} },
+    { key: "budget", q: "Magkano ang budget mo?", options: category ? { any: ANY_BUDGET_LABEL, ...Object.fromEntries(gearFinderConfig[category].budgets.map((b) => [b.id, b.label])) } : {} },
     { key: "experience", q: "Gaano ka na katagal naglalaro?", options: experienceLabels },
     { key: "priority", q: "Ano ang pinaka-importante sa'yo?", options: getPriorityOptions(visibleGear, category) },
   ];
@@ -69,7 +69,7 @@ function GearFinder() {
 
   return (
     <>
-      <PageIntro eyebrow="Sulit Gear Finder" title="Find your gear">
+      <PageIntro eyebrow="Gear Finder" title="Find your gear">
         4 questions. Approved products only, matched to what you need.
       </PageIntro>
       <div className="container-page mt-8 max-w-3xl">
@@ -87,12 +87,12 @@ function GearFinder() {
             <RotateCcw className="size-4" aria-hidden /> Start over
           </Button>
         </div>
-        {answers.category && step > 0 && <p className="mt-4 font-ui text-sm font-semibold">{gearFinderConfig[answers.category].label}{answers.budget ? ` · ${getBudgetOption(answers.category, answers.budget)?.label ?? ""}` : ""}</p>}
+        {answers.category && step > 0 && <p className="mt-4 font-ui text-sm font-semibold">{gearFinderConfig[answers.category].label}{answers.budget ? ` · ${getBudgetLabel(answers.category, answers.budget)}` : ""}</p>}
 
         {!done && current ? (
           <fieldset ref={questionRef} className="mt-8 scroll-mt-24" key={step}>
             <legend className="font-display text-4xl md:text-5xl">{current.q}</legend>
-            {current.key === "budget" && answers.category && gearFinderConfig[answers.category].provisional && <p className="mt-3 text-sm text-muted-foreground">Provisional ranges — final budgets for {gearFinderConfig[answers.category].label.toLowerCase()} are awaiting review.</p>}
+            {current.key === "budget" && answers.category && gearFinderConfig[answers.category].provisional && <p className="mt-3 text-sm text-muted-foreground">Optional — pick "Any budget" to see every approved {gearFinderConfig[answers.category].label.toLowerCase()}.</p>}
             {current.key === "priority" && current.options["not-configured"] && <p className="mt-3 text-sm text-muted-foreground">Preferences for {answers.category ? gearFinderConfig[answers.category].label.toLowerCase() : "this category"} are not yet configured.</p>}
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               {Object.entries(current.options).map(([v, label]) => (
@@ -110,7 +110,7 @@ function GearFinder() {
           </fieldset>
         ) : loading ? (
           <p className="mt-12 flex items-center justify-center gap-2 font-ui font-semibold" role="status">
-            <Loader2 className="size-5 animate-spin" aria-hidden /> Hinahanap ang sulit…
+            <Loader2 className="size-5 animate-spin" aria-hidden /> Hinahanap ang gear mo…
           </p>
         ) : (
           <Results answers={answers as FinderAnswers} onJump={jump} />
@@ -129,7 +129,7 @@ function Results({ answers, onJump }: { answers: FinderAnswers; onJump: (p: Part
         {matches.length ? `${matches.length} match${matches.length > 1 ? "es" : ""} for you` : "No approved matches yet"}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        {gearFinderConfig[answers.category].label} · {getBudgetOption(answers.category, answers.budget)?.label} · {experienceLabels[answers.experience]} · {answers.priority === "not-configured" ? "No preference" : useCaseLabels[answers.priority]}
+        {gearFinderConfig[answers.category].label} · {getBudgetLabel(answers.category, answers.budget)} · {experienceLabels[answers.experience]} · {answers.priority === "not-configured" ? "No preference" : useCaseLabels[answers.priority]}
       </p>
       {matches.length > 0 ? (
         <ul className="mt-6 space-y-4">
@@ -153,11 +153,11 @@ function Results({ answers, onJump }: { answers: FinderAnswers; onJump: (p: Part
         </ul>
       ) : (
         <div className="mt-6 rounded-2xl border-2 border-dashed p-6">
-          <p>No approved {gearFinderConfig[answers.category].label.toLowerCase()} with verified price estimates match this budget yet. We won't substitute other products.</p>
+          <p>No approved {gearFinderConfig[answers.category].label.toLowerCase()} {answers.budget && answers.budget !== "any" ? " with verified price estimates match this price range" : " match these answers"} yet. We won't substitute other products.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {alt.budgets.map((b) => (
               <Button variant="site" size="site" key={b.budget} className="btn-night rounded-full min-h-10 py-1.5 text-sm" onClick={() => onJump({ budget: b.budget })}>
-                {getBudgetOption(answers.category, b.budget)?.label} ({b.count})
+                {getBudgetLabel(answers.category, b.budget)} ({b.count})
               </Button>
             ))}
             {alt.budgets.length === 0 && <Link to="/gear" search={{ category: answers.category }} className="btn btn-night">Browse {gearFinderConfig[answers.category].label.toLowerCase()}</Link>}

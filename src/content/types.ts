@@ -4,7 +4,8 @@
 export type ContentStatus = "published" | "demo" | "draft";
 
 export type GearCategory = "paddle" | "balls" | "shoes" | "bags" | "accessories" | "starter-set";
-export type BudgetTier = "under-500" | "500-800" | "800-1500" | "1500-plus";
+/** "any" means no price filter; the others are general price ranges. */
+export type BudgetTier = "any" | "under-500" | "500-1500" | "1500-3000" | "3000-plus";
 export type ExperienceLevel = "beginner" | "casual" | "regular";
 export type UseCase = "value" | "comfort-control" | "durability" | "starter-friendly";
 
@@ -12,6 +13,8 @@ export interface Gear {
   id: string;
   slug: string;
   name: string;
+  /** Optional brand name, used by gear search and the brand filter. */
+  brand?: string;
   /** Apparel is retained only for the existing legacy placeholder. */
   category: GearCategory | "apparel";
   pricePHP?: number | null;
@@ -114,7 +117,7 @@ export interface SocialPost {
   thumbnailAlt: string;
   postUrl: string;
   publishedAt: string;
-  pillar: "Budget Finds" | "Player Lifestyle" | "Product Truth" | "Court Community";
+  pillar: "Top Picks" | "Budget Finds" | "Player Lifestyle" | "Product Truth" | "Court Community";
   relatedGearIds: string[];
   status: ContentStatus;
 }

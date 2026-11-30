@@ -14,8 +14,8 @@ import { pageMeta } from "@/lib/seo";
 export const Route = createFileRoute("/")({
   head: () =>
     pageMeta({
-      title: "Good gear. Less gastos.",
-      description: "Affordable pickleball finds, useful guides, and what's happening in the Filipino pickleball scene. play more. spend less.",
+      title: "Tested picks for every player",
+      description: "Pickleball gear picks, useful guides, and what's happening in the Filipino pickleball scene.",
       path: "/",
     }),
   component: Home,
@@ -91,21 +91,21 @@ function HeroParallax() {
             className="text-sm font-bold uppercase tracking-[0.22em] text-value md:text-base"
             style={{ fontFamily: '"TAN Harmoni", "Recoleta", Georgia, serif', textShadow: "0 2px 12px rgba(0,0,0,.55)" }}
           >
-            PLAY MORE. SPEND LESS.
+            TESTED PICKS FOR EVERY PLAYER.
           </p>
           <h1
             id="hero-heading"
             className="mt-3 text-6xl leading-[0.92] text-white sm:text-7xl md:text-8xl lg:text-9xl"
             style={{ fontFamily: '"Recoleta", "TAN Harmoni", Georgia, serif', textShadow: "0 4px 20px rgba(0,0,0,.7)" }}
           >
-            GOOD GEAR.<br />LESS <em className="font-normal text-primary">GASTOS.</em>
+            FIND YOUR GEAR.<br /><em className="font-normal text-primary">FIND YOUR GAME.</em>
           </h1>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/gear-finder" className="btn btn-primary">Find your gear <ArrowRight className="size-4" aria-hidden /></Link>
             <Link to="/stories" className="btn btn-outline text-night-foreground">Explore Latest Reads</Link>
           </div>
           <p className="mx-auto mt-5 max-w-2xl text-base font-medium text-white md:text-xl" style={{ textShadow: "0 2px 10px rgba(0,0,0,.75)" }}>
-            Affordable pickleball finds, useful guides, at kung ano ang nangyayari sa Filipino pickleball scene.
+            Pickleball gear, useful guides, at kung ano ang nangyayari sa Filipino pickleball scene.
           </p>
         </div>
       </div>
@@ -119,9 +119,9 @@ function Home() {
     <>
       <HeroParallax />
 
-      <section className="container-page mt-0 relative md:-mt-6" aria-labelledby="budget-h">
+      <section className="container-page mt-0 relative md:-mt-6" aria-labelledby="browse-h">
         <div className="rounded-2xl bg-card p-5 shadow-card md:p-6">
-          <h2 id="budget-h" className="font-ui font-bold">Browse by category</h2>
+          <h2 id="browse-h" className="font-ui font-bold">Browse by category</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {finderCategories.map((category) => (
               <Link key={category} to="/gear" search={{ category }} className="btn rounded-xl bg-ice px-2 text-center hover:bg-accent">
@@ -133,13 +133,13 @@ function Home() {
       </section>
 
       <section className="container-page mt-16">
-        <SectionHead eyebrow="Budget Finds" title="Featured sulit finds" to="/gear" cta="All gear" />
+        <SectionHead eyebrow="Top Picks" title="Featured picks" to="/gear" cta="All gear" />
         {featured.length ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((g) => <GearCard key={g.id} g={g} placement="home_featured" />)}
           </div>
         ) : (
-          <EmptyState title="No featured finds yet" />
+          <EmptyState title="No featured picks yet" />
         )}
         <div className="mt-5"><Disclosure compact /></div>
       </section>
@@ -147,13 +147,13 @@ function Home() {
       <section className="container-page mt-20">
         <div className="grid items-center gap-8 overflow-hidden rounded-3xl bg-night-gradient p-8 text-night-foreground md:grid-cols-2 md:p-12">
           <div>
-            <p className="eyebrow text-value"><Sparkles className="inline size-4" aria-hidden /> Sulit Gear Finder</p>
-            <h2 className="font-display mt-2 text-5xl md:text-6xl">4 questions. Gear that fits your budget.</h2>
-            <p className="mt-3 opacity-85">What you need, your budget, experience, and priority. Approved products only — walang hula.</p>
+            <p className="eyebrow text-value"><Sparkles className="inline size-4" aria-hidden /> Gear Finder</p>
+            <h2 className="font-display mt-2 text-5xl md:text-6xl">4 questions. Gear that fits how you play.</h2>
+            <p className="mt-3 opacity-85">What you need, your experience, your priority, and an optional price range. Approved products only — walang hula.</p>
             <Link to="/gear-finder" className="btn btn-primary mt-6">Start the finder</Link>
           </div>
           <ol className="grid grid-cols-2 gap-3 font-ui text-sm font-semibold">
-            {["Looking for", "Budget", "Experience", "Priority"].map((s, i) => (
+            {["Looking for", "Price range", "Experience", "Priority"].map((s, i) => (
               <li key={s} className="rounded-2xl bg-night-foreground/10 p-4">
                 <span className="font-display block text-4xl text-primary">0{i + 1}</span>{s}
               </li>
@@ -199,7 +199,7 @@ function Home() {
         <div>
           <p className="eyebrow text-value-strong">Court Community</p>
           <h2 className="font-display text-5xl">Ano ang next mo?</h2>
-          <p className="mt-2 text-muted-foreground">Quick poll lang. Help us decide which budget guide to write next.</p>
+          <p className="mt-2 text-muted-foreground">Quick poll lang. Help us decide which guide to write next.</p>
           <Link to="/community" className="btn btn-night mt-5">More community prompts</Link>
         </div>
         <Poll question="What are you looking for next?" options={["Paddle", "Shoes", "Bag", "Balls"]} />

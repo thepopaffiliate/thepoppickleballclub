@@ -1,5 +1,5 @@
 import type { Gear } from "@/content/types";
-import type { BudgetOption } from "@/content/gear-config";
+import type { PriceRange } from "@/content/gear-config";
 import { safeExternalUrl } from "@/lib/url-safety";
 
 /** Demo prices and undated amounts are not verified price estimates. */
@@ -8,7 +8,7 @@ export function hasVerifiedPrice(g: Gear): g is Gear & { pricePHP: number; price
     g.pricePHP >= 0 && Boolean(g.priceCheckedAt) && Number.isFinite(Date.parse(g.priceCheckedAt ?? ""));
 }
 
-export function fitsBudget(g: Gear, budget: BudgetOption) {
+export function fitsBudget(g: Gear, budget: PriceRange) {
   return hasVerifiedPrice(g) && g.pricePHP >= budget.minPHP && (budget.maxPHP === null || g.pricePHP < budget.maxPHP);
 }
 

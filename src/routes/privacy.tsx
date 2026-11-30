@@ -17,7 +17,7 @@ export const Route = createFileRoute("/privacy")({
           <li>The suggestion form is a demo and does not send or store anything yet.</li>
         </ul>
         <h2>Third parties</h2>
-        <p>Fonts load from Google Fonts. Links to Shopee and social platforms take you to their sites, which have their own privacy policies.</p>
+        <p>Fonts load from Google Fonts. Product links and social platforms take you to their sites, which have their own privacy policies.</p>
         <p>If this changes (for example, analytics is added), we'll update this page first.</p>
       </div>
     </>

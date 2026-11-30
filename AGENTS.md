@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Discovery architecture
-- Keep category-specific four-option budgets in `src/content/gear-config.ts`; use numeric bounds rather than legacy budget IDs for matching so each category can evolve independently.
+- Keep shared general price ranges (plus an optional "any" that applies no price filter) in `src/content/gear-config.ts`, referenced per category so ranges can diverge later.
 - Expose only status "published" records in public listings and detail routes (demo/draft slugs 404); demo records stay in source for tests only.
 - Use `src/lib/product-data.ts` for price eligibility, review labels and exact channel-aware affiliate selection so every discovery surface shares the same safety rules.
 - Keep hands-on testing context in the optional `Gear.handsOnTesting` record and validate it through `getHandsOnTestingContext` before labeling or displaying it, so free-form review notes cannot stand in for actual testing.

@@ -1,40 +1,30 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { Search } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { visibleGear, categoryLabels } from "@/content/gear";
-import { gearFinderConfig, getBudgetOption } from "@/content/gear-config";
+import { ANY_BUDGET_LABEL, priceRanges } from "@/content/gear-config";
 import type { BudgetTier, GearCategory } from "@/content/types";
 import { PageIntro } from "@/components/site/layout";
 import { Disclosure, EmptyState, GearCard } from "@/components/site/cards";
 import { pageMeta } from "@/lib/seo";
-import { fitsBudget, hasVerifiedPrice } from "@/lib/product-data";
+import { filterGear, getBrands, type GearFilters, type GearSort } from "@/lib/gear-directory";
 import { Button } from "@/components/ui/button";
 
-type Sort = "price-asc" | "price-desc" | "checked";
-interface GearSearch {
-  q?: string | undefined;
-  category?: GearCategory | "apparel" | undefined;
-  budget?: BudgetTier | undefined;
-  sort?: Sort | undefined;
-}
-
 const pick = <T extends string>(v: unknown, allowed: readonly T[]) => (allowed.includes(v as T) ? (v as T) : undefined);
+const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
 export const Route = createFileRoute("/gear/")({
-  validateSearch: (s: Record<string, unknown>): GearSearch => {
-    const category = pick(s["category"], Object.keys(categoryLabels) as (GearCategory | "apparel")[]);
-    const budgetIds = category && category !== "apparel" ? gearFinderConfig[category].budgets.map((b) => b.id) : Object.values(gearFinderConfig).flatMap((c) => c.budgets.map((b) => b.id));
-    return {
-      q: typeof s["q"] === "string" && s["q"] ? s["q"] : undefined,
-      category,
-      budget: pick(s["budget"], budgetIds),
-      sort: pick(s["sort"], ["price-asc", "price-desc", "checked"] as const),
-    };
-  },
+  validateSearch: (s: Record<string, unknown>): GearFilters => ({
+    q: str(s["q"]),
+    category: pick(s["category"], Object.keys(categoryLabels) as (GearCategory | "apparel")[]),
+    brand: str(s["brand"]),
+    price: pick(s["price"], priceRanges.map((r) => r.id) as BudgetTier[]),
+    sort: pick(s["sort"], ["featured", "price-asc", "price-desc", "newest"] as const),
+  }),
   head: () =>
     pageMeta({
-      title: "Budget pickleball gear",
-      description: "Discover pickleball paddles, balls, shoes, bags, accessories and starter sets with verified estimates and last-checked dates when available.",
+      title: "Pickleball gear picks",
+      description: "Search and filter pickleball paddles, balls, shoes, bags, accessories and starter sets by category, brand and price range.",
       path: "/gear",
     }),
   component: GearDirectory,
@@ -45,75 +35,82 @@ const selectCls = "w-full rounded-lg border border-input bg-background px-3 py-2
 function GearDirectory() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/gear/" });
-  const set = (patch: Partial<GearSearch>) => navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-
-  const results = useMemo(() => {
-    const q = (search.q ?? "").toLowerCase();
-    const selectedBudget = search.budget;
-    const list = visibleGear.filter(
-      (g) =>
-        (!search.category || g.category === search.category) &&
-        (!selectedBudget || (g.category !== "apparel" && (() => { const b = getBudgetOption(g.category, selectedBudget); return b ? fitsBudget(g, b) : false; })())) &&
-        (!q || `${g.name} ${g.description}`.toLowerCase().includes(q)),
-    );
-    const sort = search.sort ?? "price-asc";
-    return [...list].sort((a, b) => {
-      if (hasVerifiedPrice(a) !== hasVerifiedPrice(b)) return hasVerifiedPrice(a) ? -1 : 1;
-      return sort === "price-asc" ? (a.pricePHP ?? 0) - (b.pricePHP ?? 0) : sort === "price-desc" ? (b.pricePHP ?? 0) - (a.pricePHP ?? 0) : (b.priceCheckedAt ?? "").localeCompare(a.priceCheckedAt ?? "");
-    });
-  }, [search]);
+  const [open, setOpen] = useState(false);
+  const set = (patch: Partial<GearFilters>) => navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
+  const brands = useMemo(() => getBrands(visibleGear), []);
+  const results = useMemo(() => filterGear(visibleGear, search), [search]);
+  const active = Boolean(search.q || search.category || search.brand || search.price || (search.sort && search.sort !== "featured"));
+  const clear = () => navigate({ search: {}, replace: true });
 
   return (
     <>
-      <PageIntro eyebrow="Budget Finds" title="Gear">
+      <PageIntro eyebrow="Top Picks" title="Gear">
         Paddles, balls, bags and the rest — with estimated prices, the date we last checked them, and honest notes on what to consider.
       </PageIntro>
       <div className="container-page mt-8">
-        <div className="grid gap-3 rounded-2xl border bg-card p-4 md:grid-cols-4">
-          <label className="relative md:col-span-1">
+        <div className="rounded-2xl border bg-card p-4">
+          <label className="relative block">
             <span className="sr-only">Search gear</span>
             <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" aria-hidden />
             <input
               type="search"
-              placeholder="Search gear"
+              placeholder="Search by name, brand or description"
               value={search.q ?? ""}
               onChange={(e) => set({ q: e.target.value || undefined })}
               className={`${selectCls} pl-9 font-normal`}
             />
           </label>
-          <label>
-            <span className="sr-only">Category</span>
-            <select aria-label="Category" className={selectCls} value={search.category ?? ""} onChange={(e) => set({ category: (e.target.value || undefined) as GearSearch["category"], budget: undefined })}>
-              <option value="">All categories</option>
-              {Object.entries(categoryLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </label>
-          <label>
-            <span className="sr-only">Budget</span>
-            <select aria-label="Budget" className={selectCls} disabled={!search.category || search.category === "apparel"} value={search.budget ?? ""} onChange={(e) => set({ budget: (e.target.value || undefined) as BudgetTier | undefined })}>
-              <option value="">{search.category && search.category !== "apparel" ? "Any budget (provisional)" : "Choose category for budgets"}</option>
-              {search.category && search.category !== "apparel" && gearFinderConfig[search.category].budgets.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
-            </select>
-          </label>
-          <label>
-            <span className="sr-only">Sort</span>
-            <select aria-label="Sort" className={selectCls} value={search.sort ?? "price-asc"} onChange={(e) => set({ sort: e.target.value as Sort })}>
-              <option value="price-asc">Price: low to high</option>
-              <option value="price-desc">Price: high to low</option>
-              <option value="checked">Recently checked</option>
-            </select>
-          </label>
+          <Button variant="site" size="site" type="button" className="btn-outline mt-3 w-full rounded-full min-h-10 py-1.5 text-sm md:hidden" aria-expanded={open} aria-controls="gear-filters" onClick={() => setOpen((o) => !o)}>
+            <SlidersHorizontal className="size-4" aria-hidden /> {open ? "Hide filters" : "Filters & sort"}
+          </Button>
+          <div id="gear-filters" className={`${open ? "grid" : "hidden"} mt-3 gap-3 md:grid ${brands.length ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
+            <label>
+              <span className="sr-only">Category</span>
+              <select aria-label="Category" className={selectCls} value={search.category ?? ""} onChange={(e) => set({ category: e.target.value || undefined })}>
+                <option value="">All categories</option>
+                {Object.entries(categoryLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+            {brands.length > 0 && (
+              <label>
+                <span className="sr-only">Brand</span>
+                <select aria-label="Brand" className={selectCls} value={search.brand ?? ""} onChange={(e) => set({ brand: e.target.value || undefined })}>
+                  <option value="">All brands</option>
+                  {brands.map((b) => <option key={b} value={b}>{b}</option>)}
+                </select>
+              </label>
+            )}
+            <label>
+              <span className="sr-only">Price range</span>
+              <select aria-label="Price range" className={selectCls} value={search.price ?? ""} onChange={(e) => set({ price: (e.target.value || undefined) as BudgetTier | undefined })}>
+                <option value="">{ANY_BUDGET_LABEL}</option>
+                {priceRanges.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+              </select>
+            </label>
+            <label>
+              <span className="sr-only">Sort</span>
+              <select aria-label="Sort" className={selectCls} value={search.sort ?? "featured"} onChange={(e) => set({ sort: e.target.value === "featured" ? undefined : (e.target.value as GearSort) })}>
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="newest">Newest</option>
+              </select>
+            </label>
+          </div>
         </div>
-        <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">{results.length} item{results.length === 1 ? "" : "s"}</p>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground" aria-live="polite">{results.length} item{results.length === 1 ? "" : "s"}</p>
+          {active && <Button variant="site" size="site" type="button" className="btn-outline rounded-full min-h-9 py-1 text-sm" onClick={clear}>Clear filters</Button>}
+        </div>
         <div className="mt-4">
           {results.length ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {results.map((g) => <GearCard key={g.id} g={g} placement="gear_directory" />)}
             </div>
           ) : (
-            <EmptyState title="Walang match">
-              <p>Nothing approved here yet. Try a different budget or category, or check back soon.</p>
-              <Button variant="site" size="site" className="btn-night rounded-full mt-4" onClick={() => navigate({ search: {}, replace: true })}>Clear filters</Button>
+            <EmptyState title="No matches yet">
+              <p>No matches yet. Try clearing a filter.</p>
+              <Button variant="site" size="site" className="btn-night rounded-full mt-4" onClick={clear}>Clear filters</Button>
             </EmptyState>
           )}
         </div>
